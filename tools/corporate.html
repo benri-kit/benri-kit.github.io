@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>法人番号チェック | 小さな事務ツール</title>
+<meta name="description" content="法人番号（13桁）の打ち間違いをチェックデジットでブラウザだけで確認できます。">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<nav><a href="../index.html">ツール一覧</a></nav>
+<h1>法人番号チェック</h1>
+<section>
+  <p>法人番号13桁の先頭のチェックデジットが合っているかを確かめます。</p>
+  <input id="num" placeholder="1234567890123" size="18" aria-label="法人番号">
+  <button id="btn">チェック</button>
+  <p id="out" aria-live="polite"></p>
+  <small>形式の確認だけです。法人の実在は国税庁の「法人番号公表サイト」で確認してください。</small>
+</section>
+<footer>このページの文章とプログラムはAI（Claude）が作り、運営者が確認しています。入力内容は送信されません。</footer>
+<script type="module">
+import { validateCorporate } from '../src/invoice.js';
+const out = document.getElementById('out');
+document.getElementById('btn').onclick = () => {
+  const r = validateCorporate(document.getElementById('num').value);
+  out.className = r.ok ? 'ok' : 'ng';
+  out.textContent = r.ok ? `形式は正しい番号です：${r.number}` : r.reason;
+};
+</script>
+</body></html>

@@ -1,0 +1,7 @@
+body { font-family: system-ui, sans-serif; max-width: 680px; margin: 2rem auto; padding: 0 1rem; line-height: 1.7; color: #222; }
+section { border: 1px solid #ddd; border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; }
+input, select, button, textarea { font-size: 1rem; padding: .4rem .6rem; }
+textarea { width: 100%; box-sizing: border-box; }
+.ok { color: #126b2f; } .ng { color: #b3261e; }
+small, footer { color: #666; }
+nav a { margin-right: 1rem; }

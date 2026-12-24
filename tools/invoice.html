@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>インボイス登録番号チェック | 小さな事務ツール</title>
+<meta name="description" content="請求書のインボイス登録番号（T＋13桁）に打ち間違いがないか、チェックデジットでブラウザだけで確認できます。">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<nav><a href="../index.html">ツール一覧</a></nav>
+<h1>インボイス登録番号チェック</h1>
+<section>
+  <p>請求書の「T＋13桁」の番号に打ち間違いがないかを、チェックデジットで確かめます。全角やハイフン入りでもそのまま貼り付けられます。</p>
+  <input id="inv" placeholder="T1234567890123" size="22" aria-label="登録番号">
+  <button id="btn">チェック</button>
+  <p id="out" aria-live="polite"></p>
+  <small>形式の確認だけです。実際に登録されているかは国税庁の「適格請求書発行事業者公表サイト」で確認してください。</small>
+</section>
+<section>
+  <h2>しくみ</h2>
+  <p>登録番号の数字13桁のうち、先頭の1桁は残り12桁から計算する「チェックデジット」です。法人の番号は法人番号そのもので、計算方法は国税庁が公表しています。</p>
+  <p>個人事業者の番号は、国税庁が計算方法を公表していません。ただ、公表データを調べた報告では、法人番号と同じ計算にすべて一致しています。このツールは同じ計算で確かめるので、個人事業者の番号で合わない時は念のため公表サイトでも確認してください。</p>
+</section>
+<footer>このページの文章とプログラムはAI（Claude）が作り、運営者が確認しています。入力内容は送信されません。</footer>
+<script type="module">
+import { validate } from '../src/invoice.js';
+const out = document.getElementById('out');
+const run = () => {
+  const r = validate(document.getElementById('inv').value);
+  out.className = r.ok ? 'ok' : 'ng';
+  out.textContent = r.ok ? `形式は正しい番号です：${r.number}` + (r.hasT ? '' : '（先頭に「T」を付けて記載します）') : r.reason;
+};
+document.getElementById('btn').onclick = run;
+document.getElementById('inv').addEventListener('keydown', (e) => { if (e.key === 'Enter') run(); });
+</script>
+</body></html>

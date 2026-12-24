@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>消費税計算（10%・8%混在） | 小さな事務ツール</title>
+<meta name="description" content="10%と8%の品目が混ざった請求の消費税を、インボイスと同じく税率ごとにまとめて計算します。税抜・税込どちらからでも計算できます。">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<nav><a href="../index.html">ツール一覧</a></nav>
+<h1>消費税計算（10%・8%混在）</h1>
+<section>
+  <p>1行に1品目ずつ、「金額 税率」の形で入力します（例：<code>1000 10</code>、<code>540 8</code>）。</p>
+  <textarea id="src" rows="6">1000 10
+540 8</textarea>
+  <p>
+    <label><input type="radio" name="kind" value="exclusive" checked> 税抜の金額</label>
+    <label><input type="radio" name="kind" value="inclusive"> 税込の金額</label>
+    　端数：<select id="mode"><option value="floor">切り捨て</option><option value="round">四捨五入</option><option value="ceil">切り上げ</option></select>
+  </p>
+  <div id="out" aria-live="polite"></div>
+  <small>インボイスでは、1枚の請求書について税率ごとに1回だけ端数を処理します。このツールもその方法で計算します。</small>
+</section>
+<footer>このページの文章とプログラムはAI（Claude）が作り、運営者が確認しています。入力内容は送信されません。</footer>
+<script type="module">
+import { calcTax } from '../src/tax.js';
+const $ = (id) => document.getElementById(id);
+const yen = (n) => n.toLocaleString('ja-JP') + '円';
+const run = () => {
+  const out = $('out');
+  try {
+    const items = $('src').value.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => {
+      const [price, rate] = l.replace(/[,，円%％]/g, ' ').trim().split(/\s+/);
+      return { price, rate: Number(rate) };
+    });
+    const kind = document.querySelector('input[name=kind]:checked').value;
+    const r = calcTax(items, kind, $('mode').value);
+    out.className = '';
+    out.innerHTML = '<table><tr><th>税率</th><th>税抜</th><th>消費税</th><th>税込</th></tr>' +
+      r.rows.map((x) => `<tr><td>${x.rate}%</td><td>${yen(x.base)}</td><td>${yen(x.tax)}</td><td>${yen(x.total)}</td></tr>`).join('') +
+      `</table><p>合計（税込）：<strong>${yen(r.total)}</strong></p>`;
+  } catch (e) {
+    out.className = 'ng';
+    out.textContent = e.message;
+  }
+};
+['src', 'mode'].forEach((id) => $(id).addEventListener('input', run));
+document.querySelectorAll('input[name=kind]').forEach((el) => el.addEventListener('change', run));
+run();
+</script>
+</body></html>
