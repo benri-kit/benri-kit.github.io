@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://benri-kit.github.io/sitemap.xml
